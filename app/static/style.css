@@ -124,36 +124,28 @@ body{
 
 /* ---- hero / countdown ---- */
 .hero{
-  position:relative;min-height:230px;border-radius:var(--r);overflow:visible;padding:34px 16px 16px;
+  position:relative;min-height:330px;border-radius:var(--r);overflow:visible;padding:34px 16px 16px;
   display:flex;flex-direction:column;z-index:3;
   border:2px solid var(--neon-d);box-shadow:0 0 18px var(--neon-glow),inset 0 0 40px rgba(0,0,0,.6);
   background:
-    radial-gradient(60% 80% at 20% 15%,rgba(90,200,255,.18),transparent 60%),
-    radial-gradient(70% 90% at 85% 25%,rgba(255,200,90,.14),transparent 60%),
+    linear-gradient(180deg,rgba(2,13,19,.50) 0%,rgba(2,13,19,.22) 30%,
+                           rgba(2,13,19,.62) 72%,rgba(2,13,19,.86) 100%),
+    url('img/sleigh-map.webp') 50% 18%/cover no-repeat,
     linear-gradient(170deg,#06283a,#041a26 60%,#03121a);
 }
 .hero-anim{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--r) - 2px);pointer-events:none}
-.hero .sky{position:absolute;inset:0;background-image:
-  radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 34% 11%,#cfefff,transparent),
-  radial-gradient(1.5px 1.5px at 58% 28%,#fff,transparent),radial-gradient(1.5px 1.5px at 76% 14%,#dff,transparent),
-  radial-gradient(1.5px 1.5px at 88% 34%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 42%,#cfefff,transparent),
-  radial-gradient(1.5px 1.5px at 22% 48%,#fff,transparent),radial-gradient(1.5px 1.5px at 66% 54%,#fff,transparent);
-  opacity:.85;animation:twinkle 4s ease-in-out infinite}
-.hero .sleighline{position:absolute;top:28%;left:-10%;right:-10%;height:2px;
-  background:linear-gradient(90deg,transparent,rgba(255,213,107,.9),transparent);filter:blur(1px)}
-.hero .sleigh{position:absolute;top:calc(28% - 22px);font-size:30px;animation:fly 16s linear infinite;filter:drop-shadow(0 0 10px rgba(255,200,90,.9))}
-@keyframes fly{0%{left:-14%}100%{left:106%}}
 .cdown{position:relative;z-index:3;text-align:center;margin:20px 0 0;flex:1;display:flex;flex-direction:column;justify-content:center}
 .cdown .units{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.unit{min-width:86px;padding:8px 6px 6px;border-radius:12px;background:rgba(3,22,19,.75);
+.unit{min-width:86px;padding:8px 6px 6px;border-radius:12px;background:rgba(2,16,14,.86);
   border:2px solid var(--neon-d);box-shadow:0 0 12px var(--neon-glow)}
 .unit b{display:block;font-size:clamp(26px,4.4vw,42px);line-height:1;color:var(--gold);
   text-shadow:0 0 14px var(--gold-d);font-variant-numeric:tabular-nums}
 .unit span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9fd9c4}
-.sleeps{margin:14px 0 0;font-family:'Mountains',serif;font-size:clamp(22px,3.4vw,34px);color:#bfffe2;
-  text-shadow:0 0 14px var(--neon-glow)}
+.sleeps{margin:14px 0 0;font-family:'Mountains',serif;font-size:clamp(22px,3.4vw,34px);color:#eafff6;
+  text-shadow:0 0 14px var(--neon-glow),0 2px 10px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.8)}
 .hero-foot{position:relative;z-index:3;margin-top:14px;display:flex;justify-content:space-between;
-  flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#9fd9c4}
+  flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#cfeee2;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.hero-foot b{text-shadow:0 1px 6px rgba(0,0,0,.9)}
 .hero-foot b{color:#eafff6}
 
 /* ---- meters ---- */
@@ -279,6 +271,9 @@ details summary{cursor:pointer;color:var(--gold);font-weight:600;padding:5px 0}
   .chat{max-height:none}
   .picktiles{grid-template-columns:repeat(2,1fr)}
   .cdown .units{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hero{min-height:300px;background-position:50% 10%,50% 22%,0 0}
+  /* on one column the countdown is the thing children came for -- put it first */
+  .grid.cols-3 > :nth-child(2){order:-1}
   .unit{min-width:0}
   .inner{min-height:calc(100vh - 16px)}
 }
