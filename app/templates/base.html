@@ -30,11 +30,11 @@
     </main>
 
     <nav class="desk">
-      <a class="btn" href="{{ url_for('dashboard') }}">🎄 Dashboard</a>
-      <a class="btn red" href="{{ url_for('santa') }}">✉️ Write to Santa</a>
-      <a class="btn gold" href="{{ url_for('elves_page') }}">🧝 Elf Log</a>
+      <a class="btn" href="{{ url_for('dashboard') }}">🎄 <span class="lg">Dashboard</span><span class="sm-only">Home</span></a>
+      <a class="btn red" href="{{ url_for('santa') }}">✉️ <span class="lg">Write to Santa</span><span class="sm-only">Santa</span></a>
+      <a class="btn gold" href="{{ url_for('elves_page') }}">🧝 <span class="lg">Elf Log</span><span class="sm-only">Elves</span></a>
       {% if is_admin %}
-        <a class="btn" href="{{ url_for('admin') }}">⚙️ Elf Control</a>
+        <a class="btn" href="{{ url_for('admin') }}">⚙️ <span class="lg">Elf Control</span><span class="sm-only">Control</span></a>
         <a class="btn sm" href="{{ url_for('admin_logout') }}">Log out</a>
       {% else %}
         <a class="btn sm" href="{{ url_for('admin_login') }}" aria-label="Grown-ups' login" title="Grown-ups' login">🔒</a>

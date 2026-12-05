@@ -78,7 +78,20 @@
     });
   }
 
+  /* the floating nav overlays the page, so reserve exactly its height */
+  function deskSpace() {
+    var desk = document.querySelector(".desk");
+    if (!desk) return;
+    var apply = function () {
+      var h = desk.offsetHeight + 22;
+      document.documentElement.style.setProperty("--desk-h", h + "px");
+    };
+    apply();
+    window.addEventListener("resize", apply);
+    if (window.ResizeObserver) new ResizeObserver(apply).observe(desk);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
-    snow(); countdown(); pictureTiles(); sliders(); autoRefresh(300);
+    snow(); countdown(); pictureTiles(); sliders(); deskSpace(); autoRefresh(300);
   });
 })();
