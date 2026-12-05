@@ -12,20 +12,22 @@
 <div class="frame">
   <div class="inner">
 
-    <div class="garland">
+    <div class="garland" aria-hidden="true">
       {% for i in range(28) %}<b>&bull;</b>{% endfor %}
     </div>
 
     <div class="plaque">
       <h1>North Pole</h1>
-      <p>{% block plaque %}Elf Operations Dashboard{% endblock %}</p>
+      <p>{% block plaque %}Live from the North Pole{% endblock %}</p>
     </div>
 
     {% with msgs = get_flashed_messages(with_categories=true) %}
       {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
     {% endwith %}
 
+    <main id="main">
     {% block content %}{% endblock %}
+    </main>
 
     <nav class="desk">
       <a class="btn" href="{{ url_for('dashboard') }}">🎄 Dashboard</a>
@@ -35,7 +37,7 @@
         <a class="btn" href="{{ url_for('admin') }}">⚙️ Elf Control</a>
         <a class="btn sm" href="{{ url_for('admin_logout') }}">Log out</a>
       {% else %}
-        <a class="btn sm" href="{{ url_for('admin_login') }}">🔒</a>
+        <a class="btn sm" href="{{ url_for('admin_login') }}" aria-label="Grown-ups' login" title="Grown-ups' login">🔒</a>
       {% endif %}
     </nav>
 

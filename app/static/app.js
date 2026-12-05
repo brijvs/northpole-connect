@@ -8,6 +8,7 @@
     if (reduce) return;
     var box = document.createElement("div");
     box.className = "snow";
+    box.setAttribute("aria-hidden", "true");
     var flakes = window.innerWidth < 820 ? 18 : 40;
     var glyphs = ["❄", "❅", "❆", "·"];
     for (var i = 0; i < flakes; i++) {

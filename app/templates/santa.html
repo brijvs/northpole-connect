@@ -16,10 +16,11 @@
         <input type="hidden" name="child_id" value="{{ c.id }}">
         <input type="hidden" name="kind" value="picture">
         <input type="hidden" name="body" value="">
-        <p class="center muted" style="margin:0 0 9px">Tap a picture to send it to Santa</p>
-        <div class="picktiles" style="grid-template-columns:repeat(4,1fr)">
+        <p class="center" style="margin:0 0 9px;font-size:16px">Tap a picture to send it to Santa</p>
+        <div class="picktiles" style="grid-template-columns:repeat(2,1fr)">
           {% for emoji, text in picture_notes %}
-            <div class="tile" data-picknote="{{ emoji }} {{ text }}" role="button" tabindex="0">{{ emoji }}</div>
+            <div class="tile" data-picknote="{{ emoji }} {{ text }}" role="button" tabindex="0"
+                 aria-label="{{ text }}">{{ emoji }}<em>{{ text }}</em></div>
           {% endfor %}
         </div>
         <p class="center" style="margin:13px 0 0"><button class="btn gold" type="submit">📮 Send to Santa</button></p>
@@ -73,7 +74,8 @@
         </div>
         {% endif %}
       {% else %}
-        <p class="muted center">No letters sent yet. Be the first!</p>
+        <p class="center" style="font-size:40px;margin:6px 0">📮</p>
+        <p class="center">No letters sent yet.<br><span class="muted">Write one above and Santa will read it.</span></p>
       {% endfor %}
     </div>
   </section>

@@ -492,7 +492,7 @@ def dashboard():
     log, spots = elf_day()
     state, cls = sleigh_state()
     return render_template("dashboard.html", kids=kids, workshop=workshop_status(),
-                           progress=overall_progress(), feed=santa_feed(5),
+                           progress=overall_progress(), feed=santa_feed(3),
                            elf_log=log, elf_spots=spots, challenge=ch, challenge_done=done,
                            events=upcoming_events(), weather=weather(), workforce=workforce(),
                            sleigh=state, sleigh_cls=cls, elves=elves())
