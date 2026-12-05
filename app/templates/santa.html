@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Write to Santa{% endblock %}
+{% block plaque %}Santa's Post Office{% endblock %}
+{% block content %}
+
+<div class="grid cols-2">
+
+  {% for c in kids %}
+  <section class="panel {{ 'red' if loop.first else '' }}">
+    <h2>{{ c.emoji }} {{ c.name }} writes to Santa</h2>
+
+    {% if c.mode == 'little' %}
+      {# ---- pre-reader: tap a picture ---- #}
+      <form method="post" action="{{ url_for('santa_send') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <input type="hidden" name="child_id" value="{{ c.id }}">
+        <input type="hidden" name="kind" value="picture">
+        <input type="hidden" name="body" value="">
+        <p class="center muted" style="margin:0 0 9px">Tap a picture to send it to Santa</p>
+        <div class="picktiles" style="grid-template-columns:repeat(4,1fr)">
+          {% for emoji, text in picture_notes %}
+            <div class="tile" data-picknote="{{ emoji }} {{ text }}" role="button" tabindex="0">{{ emoji }}</div>
+          {% endfor %}
+        </div>
+        <p class="center" style="margin:13px 0 0"><button class="btn gold" type="submit">📮 Send to Santa</button></p>
+      </form>
+
+    {% else %}
+      {# ---- reader: type a letter ---- #}
+      <form method="post" action="{{ url_for('santa_send') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <input type="hidden" name="child_id" value="{{ c.id }}">
+        <input type="hidden" name="kind" value="text">
+        <label for="body{{ c.id }}">Dear Santa&hellip;</label>
+        <textarea id="body{{ c.id }}" name="body" rows="5" maxlength="2000"
+                  placeholder="Tell Santa anything you like."></textarea>
+        <p class="center" style="margin:13px 0 0"><button class="btn red" type="submit">📮 Send to the North Pole</button></p>
+      </form>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+</div>
+
+<h3 class="sect">Your Letters</h3>
+<div class="grid cols-2">
+  <section class="panel">
+    <h2>📬 Sent &amp; Replied</h2>
+    <div class="chat">
+      {% for l in letters %}
+        <div class="msg me">
+          <div class="av">{{ l.child_emoji }}</div>
+          <div class="bub">
+            <h4>{{ l.child_name }}</h4>
+            {{ l.body }}
+            <time>{{ l.created_at }}</time>
+          </div>
+        </div>
+        {% if l.reply_visible %}
+        <div class="msg">
+          <div class="av">🎅</div>
+          <div class="bub"><h4>Santa replies</h4>{{ l.reply | fill }}</div>
+        </div>
+        {% elif l.reply_pending %}
+        <div class="msg">
+          <div class="av">🦌</div>
+          <div class="bub"><h4>On its way</h4>Santa has written back! The reindeer are delivering it now&hellip;</div>
+        </div>
+        {% else %}
+        <div class="msg">
+          <div class="av">📮</div>
+          <div class="bub"><h4>Delivered to the North Pole</h4>Santa is very busy. He reads every letter.</div>
+        </div>
+        {% endif %}
+      {% else %}
+        <p class="muted center">No letters sent yet. Be the first!</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel red">
+    <h2>🎅 Everything Santa Has Sent</h2>
+    <div class="chat">
+      {% for m in feed %}
+      <div class="msg">
+        <div class="av">🎅</div>
+        <div class="bub"><h4>{{ m.subject | fill }}</h4>{{ m.body | fill }}<time>{{ m.release_date or ('Advent day ' ~ m.day) }}</time></div>
+      </div>
+      {% else %}
+        <p class="muted center">Nothing yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to North Pole Connect</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+</head>
+<body>
+<div class="frame"><div class="inner">
+  <div class="garland">{% for i in range(28) %}<b>&bull;</b>{% endfor %}</div>
+  <div class="plaque">
+    <h1>North Pole</h1>
+    <p>Let's get you set up</p>
+  </div>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+
+  <div style="max-width:720px;margin:0 auto">
+    <form method="post" action="{{ url_for('setup') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+
+      <section class="panel" style="margin-bottom:16px">
+        <h2>👶 Who lives here?</h2>
+        <p class="muted" style="margin-top:0">
+          Add your children. <b style="color:#bfffe2">Big kids</b> see meters, percentages and
+          written messages. <b style="color:#bfffe2">Little kids</b> see gold stars, smiley faces
+          and pictures instead &mdash; no reading needed. You can change any of this later.
+        </p>
+        {% for i in range(1, 7) %}
+        <div style="display:grid;grid-template-columns:2fr 1fr 2fr;gap:9px;align-items:end;
+                    margin-bottom:9px;{{ 'opacity:.75' if i > 2 }}">
+          <div>
+            {% if i == 1 %}<label>Name</label>{% endif %}
+            <input name="child_name_{{ i }}" maxlength="40"
+                   placeholder="{{ 'First child' if i == 1 else ('Second child' if i == 2 else 'Another child (optional)') }}">
+          </div>
+          <div>
+            {% if i == 1 %}<label>Age</label>{% endif %}
+            <input name="child_age_{{ i }}" type="number" min="0" max="18" placeholder="Age">
+          </div>
+          <div>
+            {% if i == 1 %}<label>Which screen?</label>{% endif %}
+            <select name="child_mode_{{ i }}">
+              <option value="big">Big kid &mdash; can read</option>
+              <option value="little">Little kid &mdash; pictures only</option>
+            </select>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <section class="panel gold" style="margin-bottom:16px">
+        <h2>🧝 Your elves</h2>
+        <p class="muted" style="margin-top:0">
+          What are your elves called? They'll be named throughout the whole site and in Santa's
+          letters. Leave blank and you'll get Elfie and Jingle.
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px">
+          {% for i in range(1, 5) %}
+            <input name="elf_name_{{ i }}" maxlength="40"
+                   placeholder="{{ 'Elfie' if i == 1 else ('Jingle' if i == 2 else 'Another elf') }}">
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="panel red" style="margin-bottom:16px">
+        <h2>🔒 Grown-ups' password</h2>
+        <p class="muted" style="margin-top:0">
+          This protects the control page where you set the meters and write as Santa.
+          <b style="color:#ffd9b8">Don't let the children see it.</b>
+        </p>
+        <label>Password (at least 6 characters)</label>
+        <input name="password" type="password" required minlength="6" autocomplete="new-password">
+        <label>Type it again</label>
+        <input name="password2" type="password" required minlength="6" autocomplete="new-password">
+      </section>
+
+      <p class="center"><button class="btn gold" type="submit" style="font-size:18px;padding:13px 30px">
+        🎄 Start the magic
+      </button></p>
+    </form>
+  </div>
+</div></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

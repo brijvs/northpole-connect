@@ -1,0 +1,12 @@
+services:
+  northpole:
+    build: .
+    image: northpole-connect:latest
+    container_name: northpole-connect
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8000"
+    environment:
+      TZ: "${TZ:-Europe/London}"
+    volumes:
+      - ./data:/data

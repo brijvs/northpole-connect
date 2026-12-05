@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Elf Control{% endblock %}
+{% block plaque %}Elf Control &mdash; Staff Only{% endblock %}
+{% block content %}
+<div style="max-width:430px;margin:0 auto">
+  <section class="panel red">
+    <h2>🔒 North Pole Staff Login</h2>
+    {% if denied %}<p class="flash warn">You need to log in first.</p>{% endif %}
+    {% if message %}<p class="flash warn">{{ message }}</p>{% endif %}
+    <p class="center" style="font-size:44px;margin:4px 0">🧝‍♂️</p>
+    <form method="post" action="{{ url_for('admin_login') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label for="pw">Elf password</label>
+      <input id="pw" name="password" type="password" autocomplete="current-password" autofocus>
+      <p class="center" style="margin:15px 0 0"><button class="btn red" type="submit">Enter the Workshop</button></p>
+    </form>
+    <p class="muted center" style="margin-top:13px">Children &mdash; this bit isn't for you!</p>
+  </section>
+</div>
+{% endblock %}

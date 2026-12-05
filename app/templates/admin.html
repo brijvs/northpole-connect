@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}Elf Control{% endblock %}
+{% block plaque %}Elf Control Room{% endblock %}
+{% block content %}
+
+<!-- =============== DAILY REPORT =============== -->
+<h3 class="sect">Daily Elf Report &mdash; {{ today_str }}</h3>
+<div class="grid cols-2">
+  {% for k in kids %}
+  <section class="panel">
+    <h2>{{ k.row.emoji }} {{ k.row.name }}</h2>
+    <form method="post" action="{{ url_for('admin_child', cid=k.row.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label>Nice-o-Meter &mdash; <b id="niceout{{ k.row.id }}">{{ k.nice }}%</b></label>
+      <input name="nice" type="range" min="0" max="100" step="5" value="{{ k.nice }}" data-out="niceout{{ k.row.id }}">
+      <label>Good Listening &mdash; <b id="lisout{{ k.row.id }}">{{ k.listening }}%</b></label>
+      <input name="listening" type="range" min="0" max="100" step="5" value="{{ k.listening }}" data-out="lisout{{ k.row.id }}">
+      <div style="margin-top:13px;display:grid;grid-template-columns:1fr 1fr;gap:5px">
+        <label style="margin:0"><input type="checkbox" name="bedtime" {{ 'checked' if k.log['bedtime'] }}>🛏️ Bedtime</label>
+        <label style="margin:0"><input type="checkbox" name="shower"  {{ 'checked' if k.log['shower'] }}>🛁 Shower / bath</label>
+        <label style="margin:0"><input type="checkbox" name="tidy"    {{ 'checked' if k.log['tidy'] }}>🧸 Tidy room</label>
+        <label style="margin:0"><input type="checkbox" name="helping" {{ 'checked' if k.log['helping'] }}>🤝 Helped out</label>
+      </div>
+      <label>Note shown on their card (optional)</label>
+      <input name="note" maxlength="500" value="{{ k.log['note'] or '' }}"
+             placeholder="e.g. An elf saw you share without being asked">
+      <p style="margin:13px 0 0"><button class="btn" type="submit">Save {{ k.row.name }}'s day</button></p>
+    </form>
+    <details style="margin-top:14px">
+      <summary>🎁 {{ k.row.name }}'s parcels ({{ k.parcels|length }})</summary>
+      {% for p in k.parcels %}
+      <form method="post" action="{{ url_for('admin_parcel', pid=p.id) }}"
+            style="border-top:1px dashed rgba(31,232,130,.2);padding-top:9px;margin-top:9px">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <label>Codename the children see</label>
+        <input name="codename" value="{{ p.codename }}" maxlength="60">
+        <label>Real present (only ever visible here)</label>
+        <input name="secret_name" value="{{ p.secret_name or '' }}" maxlength="120">
+        <label>Workshop stage</label>
+        <select name="stage">
+          {% for sname, sicon in stages %}
+            <option value="{{ loop.index0 }}" {{ 'selected' if loop.index0 == p.stage }}>{{ sicon }} {{ sname }}</option>
+          {% endfor %}
+        </select>
+        <p style="margin:9px 0 0"><button class="btn sm" type="submit">Update parcel</button></p>
+      </form>
+      {% endfor %}
+    </details>
+  </section>
+  {% else %}
+  <section class="panel"><h2>👶 No children yet</h2>
+    <p class="center">Add your first child below.</p></section>
+  {% endfor %}
+</div>
+
+<!-- =============== FAMILY =============== -->
+<h3 class="sect" id="family">Your Family</h3>
+<div class="admin-grid">
+
+  <section class="panel">
+    <h2>👶 Children</h2>
+    <p class="muted" style="margin-top:0">
+      <b style="color:#bfffe2">Big kids</b> see meters and written messages.
+      <b style="color:#bfffe2">Little kids</b> see stars, faces and pictures &mdash; no reading.
+    </p>
+    {% for k in kids %}
+    <form method="post" action="{{ url_for('admin_child_edit', cid=k.row.id) }}"
+          style="border-top:1px dashed rgba(31,232,130,.2);padding-top:9px;margin-top:9px">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <div style="display:grid;grid-template-columns:3fr 1.3fr 1.1fr;gap:7px">
+        <div><label>Name</label><input name="name" value="{{ k.row.name }}" maxlength="40"></div>
+        <div><label>Age</label><input name="age" type="number" min="0" max="18" value="{{ k.row.age if k.row.age is not none }}"></div>
+        <div><label>Emoji</label><input name="emoji" value="{{ k.row.emoji }}" maxlength="8"></div>
+      </div>
+      <label>Which screen?</label>
+      <select name="mode">
+        <option value="big" {{ 'selected' if k.row.mode == 'big' }}>Big kid &mdash; can read</option>
+        <option value="little" {{ 'selected' if k.row.mode == 'little' }}>Little kid &mdash; pictures only</option>
+      </select>
+      <input type="hidden" name="sort" value="{{ k.row.sort }}">
+      <p style="margin:9px 0 0;display:flex;gap:7px">
+        <button class="btn sm" type="submit">Save</button>
+      </p>
+    </form>
+    <form method="post" action="{{ url_for('admin_child_delete', cid=k.row.id) }}"
+          onsubmit="return confirm('Remove {{ k.row.name }}? This also deletes their meters, parcels and letters. It cannot be undone.')">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <button class="btn sm red" type="submit">Remove {{ k.row.name }}</button>
+    </form>
+    {% endfor %}
+
+    <form method="post" action="{{ url_for('admin_child_add') }}"
+          style="border-top:2px solid rgba(31,232,130,.3);padding-top:11px;margin-top:13px">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <h4 style="margin:0 0 5px;color:#ffd56b">Add a child</h4>
+      <div style="display:grid;grid-template-columns:3fr 1.3fr;gap:7px">
+        <div><label>Name</label><input name="name" maxlength="40" required></div>
+        <div><label>Age</label><input name="age" type="number" min="0" max="18"></div>
+      </div>
+      <label>Which screen?</label>
+      <select name="mode">
+        <option value="big">Big kid &mdash; can read</option>
+        <option value="little">Little kid &mdash; pictures only</option>
+      </select>
+      <p style="margin:9px 0 0"><button class="btn gold" type="submit">Add child</button></p>
+      <p class="muted" style="margin:5px 0 0">They'll get three parcels in the workshop automatically.</p>
+    </form>
+  </section>
+
+  <section class="panel gold">
+    <h2>🧝 Your Elves</h2>
+    <p class="muted" style="margin-top:0">Their names appear all over the site and inside Santa's letters.</p>
+    {% for e in elves %}
+    <form method="post" action="{{ url_for('admin_elf_edit', eid=e.id) }}"
+          style="display:grid;grid-template-columns:3fr 1fr auto auto;gap:7px;align-items:end;margin-bottom:7px">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <div><input name="name" value="{{ e.name }}" maxlength="40"></div>
+      <div><input name="emoji" value="{{ e.emoji }}" maxlength="8"></div>
+      <button class="btn sm" type="submit">Save</button>
+      <button class="btn sm red" type="submit" formaction="{{ url_for('admin_elf_delete', eid=e.id) }}"
+              onclick="return confirm('Remove {{ e.name }}?')">✕</button>
+    </form>
+    {% endfor %}
+    <form method="post" action="{{ url_for('admin_elf_add') }}"
+          style="border-top:2px solid rgba(255,213,107,.3);padding-top:11px;margin-top:11px">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <div style="display:grid;grid-template-columns:3fr 1fr;gap:7px">
+        <div><label>New elf's name</label><input name="name" maxlength="40" required></div>
+        <div><label>Emoji</label><input name="emoji" value="🧝" maxlength="8"></div>
+      </div>
+      <p style="margin:9px 0 0"><button class="btn gold" type="submit">Add elf</button></p>
+    </form>
+  </section>
+
+  <section class="panel red">
+    <h2>🔒 Change Password</h2>
+    <form method="post" action="{{ url_for('admin_password') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label>New password (at least 6 characters)</label>
+      <input name="password" type="password" minlength="6" autocomplete="new-password" required>
+      <label>Type it again</label>
+      <input name="password2" type="password" minlength="6" autocomplete="new-password" required>
+      <p style="margin:13px 0 0"><button class="btn red" type="submit">Change password</button></p>
+    </form>
+  </section>
+</div>
+
+<!-- =============== OPERATIONS =============== -->
+<h3 class="sect">North Pole Operations</h3>
+<div class="admin-grid">
+
+  <section class="panel gold">
+    <h2>🧝 File an Elf Report</h2>
+    <form method="post" action="{{ url_for('admin_elf_report') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label>Date</label>
+      <input type="date" name="day" value="{{ today_iso }}" required>
+      {% for e in elves %}
+        <label>Where is {{ e.name }}?</label>
+        <input name="spot_{{ e.id }}" maxlength="200" value="{{ elf_spots.get(e.id, '') }}"
+               placeholder="e.g. hanging from the kitchen light">
+      {% else %}
+        <p class="muted">Add an elf above first.</p>
+      {% endfor %}
+      <label>What did they get up to?</label>
+      <input name="note" maxlength="500" value="{{ elf_log.note if elf_log and elf_log.note else '' }}">
+      <label>Photo (jpg, png, webp or gif)</label>
+      <input type="file" name="photo" accept="image/*">
+      <p style="margin:13px 0 0"><button class="btn gold" type="submit">File report</button></p>
+    </form>
+  </section>
+
+  <section class="panel red">
+    <h2>🎅 Write as Santa</h2>
+    <form method="post" action="{{ url_for('admin_santa') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label>Subject</label>
+      <input name="subject" maxlength="120" required placeholder="e.g. A Note About This Morning">
+      <label>Message</label>
+      <textarea name="body" rows="5" maxlength="4000" required></textarea>
+      <label>Show from</label>
+      <input type="date" name="release_date" value="{{ today_iso }}">
+      <p class="muted" style="margin:5px 0 0">A future date stays hidden until then.</p>
+      <p style="margin:13px 0 0"><button class="btn red" type="submit">Send from Santa</button></p>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>📬 Letters from the Children</h2>
+    {% for l in letters %}
+      <div style="border-top:1px dashed rgba(31,232,130,.2);padding-top:9px;margin-top:9px">
+        <p style="margin:0 0 5px"><b style="color:#bfffe2">{{ l.child_emoji }} {{ l.child_name }}</b>
+           <span class="muted">&middot; {{ l.created_at }}</span></p>
+        <p style="margin:0 0 7px">{{ l.body }}</p>
+        {% if l.reply %}
+          <p class="muted" style="margin:0">🎅 {{ 'Waiting until ' + l.reply_visible_at + ' UTC' if l.reply_pending else 'Delivered' }}:</p>
+          <p style="margin:3px 0 0">{{ l.reply | fill }}</p>
+        {% else %}
+          <form method="post" action="{{ url_for('admin_letter_reply', lid=l.id) }}">
+            <input type="hidden" name="csrf" value="{{ csrf_token }}">
+            <textarea name="reply" rows="3" maxlength="2000" placeholder="Reply as Santa&hellip;" required></textarea>
+            <label>Deliver after</label>
+            <select name="delay">
+              <option value="0">Straight away</option>
+              <option value="30">30 minutes</option>
+              <option value="120">2 hours</option>
+              <option value="480" selected>8 hours (overnight)</option>
+              <option value="1440">Tomorrow</option>
+            </select>
+            <p style="margin:9px 0 0"><button class="btn sm" type="submit">Reply as Santa</button></p>
+          </form>
+        {% endif %}
+      </div>
+    {% else %}<p class="muted center">No letters yet.</p>{% endfor %}
+  </section>
+
+  <section class="panel">
+    <h2>⏳ Countdown Events</h2>
+    <form method="post" action="{{ url_for('admin_event') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label>What is it?</label>
+      <input name="title" maxlength="80" required placeholder="e.g. Grandma visits">
+      <label>When?</label><input type="date" name="on_date" required>
+      <label>Emoji</label><input name="emoji" maxlength="8" value="⭐">
+      <p style="margin:13px 0 0"><button class="btn" type="submit">Add countdown</button></p>
+    </form>
+    <ul class="rows" style="margin-top:13px">
+      {% for e in events %}
+      <li><span style="font-size:17px">{{ e.emoji }}</span>
+        <span class="lbl">{{ e.title }} &mdash; {{ e.on_date }}</span><span class="ok">{{ e.days }}d</span>
+        <form method="post" action="{{ url_for('admin_event_delete', eid=e.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token }}">
+          <button class="btn sm red" type="submit">✕</button></form></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<!-- =============== CONTENT =============== -->
+<h3 class="sect">Santa's Letters &amp; Daily Challenges</h3>
+<p class="center muted" style="margin:-4px 0 12px">
+  All of this came pre-written and releases one a day on its own. Edit any of it to suit your family.<br>
+  You can use <b style="color:#bfffe2">{kids}</b>, <b style="color:#bfffe2">{big}</b>,
+  <b style="color:#bfffe2">{little}</b>, <b style="color:#bfffe2">{elves}</b>,
+  <b style="color:#bfffe2">{elf1}</b> and <b style="color:#bfffe2">{elf2}</b> &mdash;
+  they fill in your own names automatically.
+</p>
+<div class="admin-grid">
+  <section class="panel red" id="letters">
+    <h2>🎅 Santa's Letters ({{ messages|length }})</h2>
+    {% for m in messages %}
+    <details>
+      <summary>{{ ('Day ' ~ m.day) if m.day else m.release_date }} &mdash; {{ m.subject | fill }}{{ ' ✍️' if m.custom }}</summary>
+      <form method="post" action="{{ url_for('admin_santa_edit', mid=m.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <label>Subject</label><input name="subject" value="{{ m.subject }}" maxlength="120">
+        <label>Message</label><textarea name="body" rows="5" maxlength="4000">{{ m.body }}</textarea>
+        <p style="margin:9px 0 0;display:flex;gap:7px">
+          <button class="btn sm" type="submit">Save</button>
+          <button class="btn sm red" type="submit" formaction="{{ url_for('admin_santa_delete', mid=m.id) }}"
+                  onclick="return confirm('Delete this letter?')">Delete</button>
+        </p>
+      </form>
+    </details>
+    {% endfor %}
+  </section>
+
+  <section class="panel" id="challenges">
+    <h2>🌟 Daily Challenges ({{ challenges|length }})</h2>
+    {% for c in challenges %}
+    <details {{ 'open' if c.day == advent }}>
+      <summary>Day {{ c.day }} &mdash; {{ c.icon }} {{ c.big_text[:46] | fill }}{{ '…' if c.big_text|length > 46 }}</summary>
+      <form method="post" action="{{ url_for('admin_challenge', day=c.day) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <label>Icon</label><input name="icon" value="{{ c.icon }}" maxlength="8">
+        <label>Big kids' version</label><textarea name="big_text" rows="2" maxlength="300">{{ c.big_text }}</textarea>
+        <label>Little kids' version (about three words)</label>
+        <input name="little_text" value="{{ c.little_text }}" maxlength="60">
+        <p style="margin:9px 0 0"><button class="btn sm" type="submit">Save day {{ c.day }}</button></p>
+      </form>
+    </details>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

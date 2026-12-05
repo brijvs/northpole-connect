@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Elf Log{% endblock %}
+{% block plaque %}Where Have The Elves Been?{% endblock %}
+{% block content %}
+<section class="panel gold">
+  <h2>🧝 {{ elf_names }} &mdash; The Full Log</h2>
+  {% if entries %}
+    <div class="gallery">
+      {% for e in entries %}
+      <div class="panel" style="padding:30px 11px 11px">
+        <h2 style="font-size:13px">📅 {{ e.day }}</h2>
+        {% if e.log and e.log.photo %}
+          <img src="{{ url_for('uploads', name=e.log.photo) }}" alt="Elves on {{ e.day }}" style="margin-bottom:9px">
+        {% else %}
+          <p class="center" style="font-size:38px;margin:4px 0">🧝‍♀️🧝</p>
+        {% endif %}
+        {% for s in e.spots %}
+          <p style="margin:3px 0"><b style="color:#ffd56b">{{ s.emoji }} {{ s.name }}:</b> {{ s.spot }}</p>
+        {% endfor %}
+        {% if e.log and e.log.note %}<p class="muted" style="margin:6px 0 0">{{ e.log.note | fill }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="center" style="font-size:52px;margin:9px 0">🔍</p>
+    <p class="center">No sightings logged yet.<br><span class="muted">The elves are very good at hiding.</span></p>
+  {% endif %}
+</section>
+{% endblock %}
