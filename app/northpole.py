@@ -476,8 +476,12 @@ def setup():
 # ==========================================================================
 @app.route("/")
 def dashboard():
+    elf_list = elves()
+    today_spots = {r["elf_id"]: r["spot"] for r in db().execute(
+        "SELECT elf_id, spot FROM elf_spots WHERE day=?", (today().isoformat(),))}
+    ch, done = challenge_today()
     kids = []
-    for c in children():
+    for i, c in enumerate(children()):
         nice, listening = meters(c["id"])
         log = today_log(c["id"])
         kids.append({"row": c, "nice": nice, "listening": listening,
@@ -487,8 +491,11 @@ def dashboard():
                      "bedtime_streak": streak(c["id"], "bedtime"),
                      "shower_streak": streak(c["id"], "shower"),
                      "parcels": parcels_for(c["id"]), "spark": recent_nice(c["id"]),
-                     "note": log["note"]})
-    ch, done = challenge_today()
+                     "note": log["note"],
+                     "elf": elf_list[i % len(elf_list)] if elf_list else None,
+                     "elf_spot": (today_spots.get(elf_list[i % len(elf_list)]["id"])
+                                  if elf_list else None),
+                     "did_challenge": c["id"] in done})
     log, spots = elf_day()
     state, cls = sleigh_state()
     return render_template("dashboard.html", kids=kids, workshop=workshop_status(),

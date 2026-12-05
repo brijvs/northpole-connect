@@ -8,158 +8,39 @@
 {% macro word(v) -%}{{ 'Brilliant!' if v >= 85 else ('Great!' if v >= 70 else ('Good' if v >= 50 else ('Keep Trying' if v >= 30 else 'Try Again'))) }}{%- endmacro %}
 
 {% block content %}
-<div class="grid cols-3">
 
-  <div class="stack">
-    <section class="panel">
-      <h2>🎅 Workshop Status</h2>
-      <ul class="rows">
-        {% for w in workshop %}
-        <li><span class="tick {{ '' if w.ok else 'off' }}">{{ '✓' if w.ok else '…' }}</span>
-            <span class="lbl">{{ w.label }}</span>
-            <span class="{{ 'ok' if w.ok else 'warn' }}">{{ w.state }}</span></li>
-        {% endfor %}
-      </ul>
-    </section>
-
-    <section class="panel">
-      <h2>🧝 Elf Workforce</h2>
-      <table class="stats">
-        <tr><td>Active Elves</td><td>{{ '{:,}'.format(workforce.total) }}</td></tr>
-        <tr><td>On Break</td><td>{{ workforce['break'] }}</td></tr>
-        <tr><td>On Shift</td><td>{{ '{:,}'.format(workforce.shift) }}</td></tr>
-        <tr><td>Assigned Here</td><td>{{ elf_names }}</td></tr>
-      </table>
-    </section>
-
-    <section class="panel">
-      <h2>⏳ Countdowns</h2>
-      <ul class="rows">
-        {% for e in events %}
-        <li><span style="font-size:18px">{{ e.emoji }}</span>
-            <span class="lbl">{{ e.title }}</span><span class="ok">{{ e.days }}d</span></li>
-        {% else %}<li><span class="muted">Nothing coming up.</span></li>{% endfor %}
-      </ul>
-    </section>
-
-    <section class="panel gold">
-      <h2>🧝 {{ elf_names }} Today</h2>
-      {% if elf_spots %}
-        <ul class="rows">
-          {% for s in elf_spots %}
-          <li><span style="font-size:18px">{{ s.emoji }}</span><span class="lbl">{{ s.name }}</span>
-              <span class="ok">{{ s.spot }}</span></li>
-          {% endfor %}
-        </ul>
-        {% if elf_log and elf_log.note %}<p class="muted center" style="margin-top:9px">{{ elf_log.note | fill }}</p>{% endif %}
-        {% if elf_log and elf_log.photo %}
-          <img src="{{ url_for('uploads', name=elf_log.photo) }}" alt="Where the elves are today"
-               style="width:100%;margin-top:11px;border-radius:11px;border:2px solid #8a6520">{% endif %}
-      {% else %}
-        <p class="center" style="font-size:44px;margin:6px 0">🔍</p>
-        <p class="center">{{ elf_names }} are still hiding.<br><span class="muted">Keep looking!</span></p>
-      {% endif %}
-      <p class="center" style="margin:11px 0 0"><a class="btn gold sm" href="{{ url_for('elves_page') }}">See where they've been</a></p>
-    </section>
-  </div>
-
-  <div class="stack">
-    <section class="hero">
-      <h2>🛷 Santa's Sleigh</h2>
-      <span class="pill"><span class="dot"></span>{{ sleigh }}</span>
-      <div class="cdown" id="cdown" data-target="{{ xmas_iso }}">
-        <div class="units">
-          <div class="unit"><b data-u="d">{{ cd.d }}</b><span>Days</span></div>
-          <div class="unit"><b data-u="h">{{ '%02d'|format(cd.h) }}</b><span>Hours</span></div>
-          <div class="unit"><b data-u="m">{{ '%02d'|format(cd.m) }}</b><span>Minutes</span></div>
-          <div class="unit"><b data-u="s">{{ '%02d'|format(cd.s) }}</b><span>Seconds</span></div>
-        </div>
-        <p class="sleeps">{{ sleeps }} sleep{{ '' if sleeps == 1 else 's' }} until Christmas!</p>
-      </div>
-      <div class="hero-foot">
-        <span>{% if advent %}🕯️ Advent Day <b>{{ advent }}</b> of 24{% else %}🎄 Counting down{% endif %}</span>
-        <span>📅 <b>{{ today_str }}</b></span>
-      </div>
-    </section>
-
-    <section class="panel gold">
-      <h2>🎁 Present Production</h2>
-      <span class="pill" style="border-color:#8a6520;color:#ffe9b8;box-shadow:0 0 14px rgba(255,213,107,.4)">{{ progress }}%</span>
-      <div class="bar" style="height:22px"><i style="width:{{ progress }}%"></i></div>
-      <div class="gifts">
-        {% for i in range(10) %}<span class="{{ 'lit' if (i + 1) * 10 <= progress else '' }}">🎁</span>{% endfor %}
-      </div>
-      <p class="muted center" style="margin:9px 0 0">Across every parcel in the workshop</p>
-    </section>
-
-    <section class="panel">
-      <h2>🌟 Today's Elf Challenge</h2>
-      {% if challenge %}
-        <p class="center" style="font-size:48px;margin:4px 0">{{ challenge.icon }}</p>
-        <p class="center" style="font-size:17px;margin:0 0 11px">{{ challenge.big_text | fill }}</p>
-        <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
-          {% for k in kids %}
-            {% if k.row.id in challenge_done %}
-              <span class="btn gold" style="cursor:default">✅ {{ k.row.name }} did it!</span>
-            {% else %}
-              <form method="post" action="{{ url_for('challenge_tick', day=advent, child_id=k.row.id) }}">
-                <input type="hidden" name="csrf" value="{{ csrf_token }}">
-                <button class="btn" type="submit">{{ k.row.emoji }} {{ k.row.name }} did it</button>
-              </form>
-            {% endif %}
-          {% endfor %}
-        </div>
-        {% if kids | selectattr('row.mode', 'equalto', 'little') | list %}
-          <p class="center muted" style="margin:11px 0 0">For the little ones:
-            <b style="color:#bfffe2">{{ challenge.little_text | fill }}</b></p>
-        {% endif %}
-      {% else %}
-        <p class="center muted">Challenges run through Advent, 1&ndash;24 December.</p>
-      {% endif %}
-    </section>
-  </div>
-
-  <div class="stack col-right">
-    <section class="panel red">
-      <h2>🎅 Santa Communications</h2>
-      <div class="chat">
-        {% for m in feed %}
-        <div class="msg"><div class="av">🎅</div>
-          <div class="bub"><h4>{{ m.subject | fill }}</h4>{{ m.body | fill }}
-            <time>{{ m.release_date or ('Advent day ' ~ m.day) }}</time></div></div>
-        {% else %}
-          <p class="muted center">Santa starts writing on the 1st of December.</p>
-        {% endfor %}
-      </div>
-      <p class="center" style="margin:11px 0 0"><a class="btn red sm" href="{{ url_for('santa') }}">Read all &amp; reply ✉️</a></p>
-    </section>
-
-    <section class="panel">
-      <h2>❄️ North Pole Weather</h2>
-      <div style="display:flex;align-items:center;gap:14px;justify-content:space-around">
-        <div class="center"><div style="font-size:34px">🌡️</div>
-          <div style="font-size:26px;font-weight:700;color:#bfffe2">{{ weather.temp }}°C</div></div>
-        <div class="center"><div style="font-size:34px">{{ weather.icon }}</div>
-          <div class="muted">{{ weather.label }}</div>
-          <div class="muted">Wind {{ weather.wind }} mph</div></div>
-      </div>
-    </section>
-  </div>
-</div>
-
-<h3 class="sect">Elf Reports</h3>
-<div class="grid cols-2">
-  {% for k in kids %}
-  <section class="panel kid">
-    <h2>{{ k.row.emoji }} {{ k.row.name }}'s Report</h2>
-    <div class="who">
-      <div class="av" style="color:{{ k.row.accent }}">{{ k.row.emoji }}</div>
-      <div><h3>{{ k.row.name }}</h3>
-        <small>{% if k.row.age is not none %}Age {{ k.row.age }}{% endif %}
-          {% if elves %}&middot; watched by {{ elves[loop.index0 % elves|length].name }}{% endif %}</small></div>
+<!-- ============ COUNTDOWN BANNER ============ -->
+<section class="hero banner">
+  <h2>🛷 Santa's Sleigh</h2>
+  <span class="pill"><span class="dot"></span>{{ sleigh }}</span>
+  <div class="cdown" id="cdown" data-target="{{ xmas_iso }}">
+    <div class="units">
+      <div class="unit"><b data-u="d">{{ cd.d }}</b><span>Days</span></div>
+      <div class="unit"><b data-u="h">{{ '%02d'|format(cd.h) }}</b><span>Hours</span></div>
+      <div class="unit"><b data-u="m">{{ '%02d'|format(cd.m) }}</b><span>Minutes</span></div>
+      <div class="unit"><b data-u="s">{{ '%02d'|format(cd.s) }}</b><span>Seconds</span></div>
     </div>
+    <p class="sleeps">{{ sleeps }} sleep{{ '' if sleeps == 1 else 's' }} until Christmas!</p>
+  </div>
+  <div class="hero-foot">
+    <span>{% if advent %}🕯️ Advent Day <b>{{ advent }}</b> of 24{% else %}🎄 Counting down{% endif %}</span>
+    <span>📅 <b>{{ today_str }}</b></span>
+  </div>
+</section>
+
+<!-- ============ THE CHILDREN ============ -->
+<div class="grid cols-2 kids-row">
+  {% for k in kids %}
+  <section class="panel kid big" style="--who:{{ k.row.accent }}">
+    <h2>{{ k.row.emoji }} {{ k.row.name }}</h2>
+    {% if k.elf %}<span class="pill elfpill">{{ k.elf.emoji }} {{ k.elf.name }}</span>{% endif %}
+
+    {% if k.note %}
+      <div class="santanote"><span class="av">🎅</span><p>{{ k.note | fill }}</p></div>
+    {% endif %}
 
     {% if k.row.mode == 'little' %}
+      {# ---------- pre-reader ---------- #}
       <div class="bigface">{{ face(k.nice) }}</div>
       <p class="bigword">{{ word(k.nice) }}</p>
       <div class="stars">{% for i in range(5) %}<span class="{{ 'on' if i < k.stars else '' }}">⭐</span>{% endfor %}</div>
@@ -172,13 +53,13 @@
       <div class="lparcels">
         {% for p in k.parcels %}
           <div class="lparcel" title="{{ p.stage_name }}">
-            <div class="e">{{ p.emoji }}</div>
-            <div class="s">{{ p.stage_icon }}</div>
+            <div class="e">{{ p.emoji }}</div><div class="s">{{ p.stage_icon }}</div>
             <div class="bar" style="height:13px"><i style="width:{{ p.pct }}%"></i></div>
           </div>
         {% endfor %}
       </div>
     {% else %}
+      {# ---------- reader ---------- #}
       <div class="meter"><div class="cap"><span>⭐ Nice-o-Meter</span><b>{{ k.nice }}%</b></div>{{ meterbar(k.nice) }}</div>
       <div class="meter"><div class="cap"><span>👂 Good Listening</span><b>{{ k.listening }}%</b></div>{{ meterbar(k.listening) }}</div>
       <ul class="rows" style="margin-top:9px">
@@ -196,10 +77,7 @@
       <div class="sparkwrap">
         <div class="cap"><span>📈 Nice-o-Meter, last 7 days</span>
           <span>{{ k.spark[0] }}% → <b style="color:#ffd56b">{{ k.spark[-1] }}%</b></span></div>
-        <div class="spark">
-          {% for v in k.spark %}<i style="height:{{ (v * 0.40) | round | int }}px"
-             title="{{ v }}%"></i>{% endfor %}
-        </div>
+        <div class="spark">{% for v in k.spark %}<i style="height:{{ (v * 0.40) | round | int }}px" title="{{ v }}%"></i>{% endfor %}</div>
       </div>
       <div style="margin-top:11px">
         {% for p in k.parcels %}
@@ -210,7 +88,30 @@
         {% endfor %}
       </div>
     {% endif %}
-    {% if k.note %}<p class="muted center" style="margin-top:11px">📝 {{ k.note | fill }}</p>{% endif %}
+
+    {# ---------- today's job, per child ---------- #}
+    {% if challenge %}
+    <div class="todayjob {{ 'done' if k.did_challenge }}">
+      <div class="ji">{{ challenge.icon }}</div>
+      <div class="jt">
+        <small>Today's elf challenge</small>
+        <p>{{ (challenge.little_text if k.row.mode == 'little' else challenge.big_text) | fill }}</p>
+      </div>
+      {% if k.did_challenge %}
+        <span class="btn gold" style="cursor:default">✅ Done!</span>
+      {% else %}
+        <form method="post" action="{{ url_for('challenge_tick', day=advent, child_id=k.row.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token }}">
+          <button class="btn" type="submit">I did it!</button>
+        </form>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if k.elf %}
+      <p class="elfline">{{ k.elf.emoji }} <b>{{ k.elf.name }}</b>
+        {% if k.elf_spot %}is {{ k.elf_spot }}{% else %}is still hiding today{% endif %}</p>
+    {% endif %}
   </section>
   {% else %}
   <section class="panel">
@@ -220,4 +121,61 @@
   {% endfor %}
 </div>
 
+<!-- ============ SECONDARY ============ -->
+<div class="grid cols-3-even" style="margin-top:14px">
+
+  <section class="panel red">
+    <h2>🎅 Santa Communications</h2>
+    <div class="chat">
+      {% for m in feed %}
+      <div class="msg"><div class="av">🎅</div>
+        <div class="bub"><h4>{{ m.subject | fill }}</h4>{{ m.body | fill }}
+          <time>{{ m.release_date or ('Advent day ' ~ m.day) }}</time></div></div>
+      {% else %}
+        <p class="muted center">Santa starts writing on the 1st of December.</p>
+      {% endfor %}
+    </div>
+    <p class="center" style="margin:11px 0 0"><a class="btn red sm" href="{{ url_for('santa') }}">Read all &amp; reply ✉️</a></p>
+  </section>
+
+  <section class="panel gold">
+    <h2>🧝 {{ elf_names }} Today</h2>
+    {% if elf_spots %}
+      <ul class="rows">
+        {% for s in elf_spots %}
+        <li><span style="font-size:18px">{{ s.emoji }}</span><span class="lbl">{{ s.name }}</span>
+            <span class="ok">{{ s.spot }}</span></li>
+        {% endfor %}
+      </ul>
+      {% if elf_log and elf_log.note %}<p class="muted center" style="margin-top:9px">{{ elf_log.note | fill }}</p>{% endif %}
+      {% if elf_log and elf_log.photo %}
+        <img src="{{ url_for('uploads', name=elf_log.photo) }}" alt="Where the elves are today"
+             style="width:100%;margin-top:11px;border-radius:11px;border:2px solid #8a6520">{% endif %}
+    {% else %}
+      <p class="center" style="font-size:40px;margin:6px 0">🔍</p>
+      <p class="center">Still hiding.<br><span class="muted">Keep looking!</span></p>
+    {% endif %}
+    <p class="center" style="margin:11px 0 0"><a class="btn gold sm" href="{{ url_for('elves_page') }}">See where they've been</a></p>
+  </section>
+
+  <section class="panel">
+    <h2>⏳ Countdowns</h2>
+    <ul class="rows">
+      {% for e in events %}
+      <li><span style="font-size:18px">{{ e.emoji }}</span>
+          <span class="lbl">{{ e.title }}</span><span class="ok">{{ e.days }}d</span></li>
+      {% else %}<li><span class="muted">Nothing coming up.</span></li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+<!-- ============ NORTH POLE STATUS STRIP ============ -->
+<section class="strip" aria-label="North Pole status">
+  <span class="si"><b>🎁 {{ progress }}%</b> of presents built</span>
+  {% for w in workshop %}
+    <span class="si {{ 'ok' if w.ok else 'warn' }}">{{ '✓' if w.ok else '…' }} {{ w.label }}</span>
+  {% endfor %}
+  <span class="si">🧝 <b>{{ '{:,}'.format(workforce.shift) }}</b> elves on shift</span>
+  <span class="si">{{ weather.icon }} <b>{{ weather.temp }}°C</b> {{ weather.label }}</span>
+</section>
 {% endblock %}

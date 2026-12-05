@@ -21,9 +21,11 @@
         <label style="margin:0"><input type="checkbox" name="tidy"    {{ 'checked' if k.log['tidy'] }}>🧸 Tidy room</label>
         <label style="margin:0"><input type="checkbox" name="helping" {{ 'checked' if k.log['helping'] }}>🤝 Helped out</label>
       </div>
-      <label>Note shown on their card (optional)</label>
+      <label>🎅 A note from Santa, just for {{ k.row.name }} (optional)</label>
       <input name="note" maxlength="500" value="{{ k.log['note'] or '' }}"
-             placeholder="e.g. An elf saw you share without being asked">
+             placeholder="e.g. An elf told me you read to your brother without being asked.">
+      <p class="muted" style="margin:4px 0 0">Appears at the top of their card as a message from
+         Santa. It clears at midnight, so write a fresh one when something happens.</p>
       <p style="margin:13px 0 0"><button class="btn" type="submit">Save {{ k.row.name }}'s day</button></p>
     </form>
     <details style="margin-top:14px">

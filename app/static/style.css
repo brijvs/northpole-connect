@@ -74,6 +74,7 @@ body{
 /* ---- layout ---- */
 .grid{display:grid;gap:14px}
 .cols-3{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1.1fr)}
+.cols-3-even{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
 .cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .stack{display:flex;flex-direction:column;gap:14px}
 
@@ -124,24 +125,24 @@ body{
 
 /* ---- hero / countdown ---- */
 .hero{
-  position:relative;min-height:330px;border-radius:var(--r);overflow:visible;padding:34px 16px 16px;
+  position:relative;min-height:230px;border-radius:var(--r);overflow:visible;padding:34px 16px 16px;
   display:flex;flex-direction:column;z-index:3;
   border:2px solid var(--neon-d);box-shadow:0 0 18px var(--neon-glow),inset 0 0 40px rgba(0,0,0,.6);
   background:
     linear-gradient(180deg,rgba(2,13,19,.50) 0%,rgba(2,13,19,.22) 30%,
                            rgba(2,13,19,.62) 72%,rgba(2,13,19,.86) 100%),
-    url('img/sleigh-map.webp') 50% 18%/cover no-repeat,
+    url('img/sleigh-map.webp') 50% 8%/cover no-repeat,
     linear-gradient(170deg,#06283a,#041a26 60%,#03121a);
 }
 .hero-anim{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--r) - 2px);pointer-events:none}
-.cdown{position:relative;z-index:3;text-align:center;margin:20px 0 0;flex:1;display:flex;flex-direction:column;justify-content:center}
+.cdown{position:relative;z-index:3;text-align:center;margin:10px 0 0;flex:1;display:flex;flex-direction:column;justify-content:center}
 .cdown .units{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .unit{min-width:86px;padding:8px 6px 6px;border-radius:12px;background:rgba(2,16,14,.86);
   border:2px solid var(--neon-d);box-shadow:0 0 12px var(--neon-glow)}
 .unit b{display:block;font-size:clamp(26px,4.4vw,42px);line-height:1;color:var(--gold);
   text-shadow:0 0 14px var(--gold-d);font-variant-numeric:tabular-nums}
 .unit span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9fd9c4}
-.sleeps{margin:14px 0 0;font-family:'Mountains',serif;font-size:clamp(22px,3.4vw,34px);color:#eafff6;
+.sleeps{margin:10px 0 0;font-family:'Mountains',serif;font-size:clamp(22px,3.4vw,34px);color:#eafff6;
   text-shadow:0 0 14px var(--neon-glow),0 2px 10px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.8)}
 .hero-foot{position:relative;z-index:3;margin-top:14px;display:flex;justify-content:space-between;
   flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#cfeee2;text-shadow:0 1px 6px rgba(0,0,0,.9)}
@@ -170,6 +171,34 @@ body{
 
 /* ---- child cards ---- */
 .kid{position:relative}
+.kids-row{margin-top:14px}
+.panel.kid.big{padding:40px 18px 18px;border-width:3px;
+  box-shadow:0 0 26px var(--neon-glow),inset 0 0 30px rgba(0,0,0,.5)}
+.panel.kid.big > h2{font-size:21px;padding:7px 18px;top:-18px;
+  border-color:var(--who,var(--neon));color:#fff;
+  box-shadow:0 0 18px color-mix(in srgb,var(--who,#1fe882) 60%,transparent)}
+.elfpill{top:-16px;right:14px;font-size:12px;border-color:#8a6520;color:#ffe9b8;
+  background:#2a1d06;box-shadow:0 0 12px rgba(255,213,107,.4)}
+
+/* a note written as Santa, for one child */
+.santanote{display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;padding:10px 12px;
+  border-radius:13px;background:rgba(69,18,15,.72);border:2px solid #8c2a26;
+  box-shadow:0 0 14px rgba(255,90,82,.3)}
+.santanote .av{font-size:24px;line-height:1.1;flex:none}
+.santanote p{margin:0;font-size:15px;color:#ffe3e0}
+
+/* today's challenge, inside each child's card */
+.todayjob{display:flex;align-items:center;gap:12px;margin-top:14px;padding:11px 13px;
+  border-radius:14px;background:rgba(6,40,35,.75);border:2px dashed rgba(31,232,130,.45)}
+.todayjob.done{border-style:solid;border-color:var(--gold);background:rgba(43,49,13,.6)}
+.todayjob .ji{font-size:34px;line-height:1;flex:none}
+.todayjob .jt{flex:1;min-width:0}
+.todayjob .jt small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.todayjob .jt p{margin:2px 0 0;font-size:15px;color:#eafff6}
+.todayjob form{flex:none}
+
+.elfline{margin:11px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+.elfline b{color:#ffd56b}
 .kid .who{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .kid .who .av{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:25px;
   background:#07302a;border:2px solid currentColor;box-shadow:0 0 14px currentColor}
@@ -239,6 +268,14 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:#28e07f
 input[type=checkbox]{width:auto;accent-color:#28e07f;transform:scale(1.3);margin-right:7px}
 
 /* ---- nav desk ---- */
+.strip{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;
+  margin-top:14px;padding:11px 14px;border-radius:14px;position:relative;z-index:3;
+  background:rgba(4,31,27,.75);border:1px solid rgba(31,232,130,.28);font-size:13px;color:var(--muted)}
+.strip .si{white-space:nowrap}
+.strip .si b{color:#bfffe2}
+.strip .si.ok{color:var(--neon)}
+.strip .si.warn{color:#ffc34d}
+
 .desk{margin-top:auto;position:relative;z-index:3;padding:14px 12px;border-radius:0 0 18px 18px;display:flex;gap:11px;justify-content:center;flex-wrap:wrap;
   background:linear-gradient(180deg,#7b4a22,#3d2110);box-shadow:inset 0 3px 0 rgba(255,214,107,.3)}
 
@@ -261,19 +298,25 @@ details summary{cursor:pointer;color:var(--gold);font-weight:600;padding:5px 0}
 @media (max-width:1100px){
   .cols-3{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
   .cols-3 > .col-right{grid-column:1/-1}
+  .cols-3-even{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cols-3-even > :last-child{grid-column:1/-1}
 }
 @media (max-width:820px){
   .frame{padding:8px}
   .frame::before,.frame::after{width:8px}
   .inner{padding:12px 11px 20px;border-radius:16px}
-  .cols-3,.cols-2{grid-template-columns:minmax(0,1fr)}
+  .cols-3,.cols-2,.cols-3-even{grid-template-columns:minmax(0,1fr)}
+  .cols-3-even > :last-child{grid-column:auto}
+  .panel.kid.big{padding:34px 13px 14px}
+  .todayjob{flex-wrap:wrap}
+  .todayjob .jt{flex:1 1 60%}
+  .todayjob form,.todayjob .btn{width:100%;justify-content:center}
+  .strip{font-size:12px;gap:6px 12px}
   .garland{margin:-12px -11px 6px}
   .chat{max-height:none}
   .picktiles{grid-template-columns:repeat(2,1fr)}
   .cdown .units{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .hero{min-height:300px;background-position:50% 10%,50% 22%,0 0}
-  /* on one column the countdown is the thing children came for -- put it first */
-  .grid.cols-3 > :nth-child(2){order:-1}
+  .hero{min-height:250px;background-position:50% 10%,50% 14%,0 0}
   .unit{min-width:0}
   .inner{min-height:calc(100vh - 16px)}
 }
