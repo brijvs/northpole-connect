@@ -22,6 +22,17 @@
     </div>
     <p class="sleeps">{{ sleeps }} sleep{{ '' if sleeps == 1 else 's' }} until Christmas!</p>
   </div>
+  <div class="production">
+    <div class="prodtop">
+      <span>🎁 Presents built in the workshop</span>
+      <b>{{ progress }}%</b>
+    </div>
+    <div class="bar"><i style="width:{{ progress }}%"></i></div>
+    <div class="gifts">
+      {% for i in range(10) %}<span class="{{ 'lit' if (i + 1) * 10 <= progress else '' }}">🎁</span>{% endfor %}
+    </div>
+  </div>
+
   <div class="hero-foot">
     <span>{% if advent %}🕯️ Advent Day <b>{{ advent }}</b> of 24{% else %}🎄 Counting down{% endif %}</span>
     <span>📅 <b>{{ today_str }}</b></span>
@@ -171,7 +182,6 @@
 
 <!-- ============ NORTH POLE STATUS STRIP ============ -->
 <section class="strip" aria-label="North Pole status">
-  <span class="si"><b>🎁 {{ progress }}%</b> of presents built</span>
   {% for w in workshop %}
     <span class="si {{ 'ok' if w.ok else 'warn' }}">{{ '✓' if w.ok else '…' }} {{ w.label }}</span>
   {% endfor %}
